@@ -170,7 +170,7 @@ def create_uniform_particles(particles):
         vy = np.random.choice([-1,1]) * V_0
         pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS,BOX_SIZE_0/2 - RADIUS,2)
         particles.append(ParticleClass(m=1, v=[vx, vy], r=pos, R=RADIUS))
-
+```
 
 ```{exercise}
 :label: ex-boltzmann-2
@@ -403,7 +403,7 @@ norm_counts = tot_counts / 20
 def maxwell2d(v,a):
     return (v/a**2)*np.exp(-v**2/(2*a**2))
 bin_centers =0.5*(bins[:-1]+bins[1:])
-popt, pcov = curve_fit(maxwell2d, 10, norm_counts, p0=[V_0])
+popt, pcov = curve_fit(maxwell2d, bin_centers, norm_counts, p0=[V_0])
 a_fit = popt[0]
 a_err = np.sqrt(np.diag(pcov))[0]
 T_fit = a_fit**2
@@ -418,7 +418,7 @@ plt.stairs(norm_counts, bins, fill=True)
 plt.plot(v_theory, maxwell2d(v_theory, a_fit), 'r-')
 plt.grid()
 plt.show()
-
+```
 ```{exercise}
 :label: ex-boltzmann-4
 Controleer of de temperatuur van de verdeling klopt met je verwachting en overeenkomt met de constanten die je bovenaan hebt gekozen. Daarna kun je de opdracht pushen naar GitHub en een merge doen. Ga je voor excellent? Doe dan eerst onderstaande opdracht.
