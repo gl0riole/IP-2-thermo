@@ -165,8 +165,11 @@ Maak een alternatieve vorm van de functie `create_particles` die alle deeltjes e
 def create_uniform_particles(particles):
     """ Leegmaken en opnieuw aanmaken van deeltjes met uniforme snelheid in lijst """
     particles.clear()
-    ### YOUR CODE HERE ###
-```
+    for i in range(N):
+        vx = 0
+        vy = np.random.choice([-1,1]) * V_0
+        pos = np.random.uniform(-BOX_SIZE_0/2 + RADIUS,BOX_SIZE_0/2 - RADIUS,2)
+        particles.append(ParticleClass(m=1, v=[vx, vy], r=pos, R=RADIUS))
 
 
 ```{exercise}
@@ -176,11 +179,39 @@ Creëer `N` deeltjes met deze functie en plot hiervan de kinetische energie in d
 
 ```python tags=["NB4_numsteps"]
 # Jouw antwoord
+# Jouw antwoord
 
-#def calculate_num_steps():
-#    return ...
+def calculate_num_steps():
+    dist_tot=2*BOX_SIZE_0
+    t_tot= dist_tot / V_0
+    return int(t_tot / DT)
 
-### YOUR CODE HERE ###
+particles = []
+create_particles(particles)
+
+num_steps = calculate_num_steps()
+t = np.zeros(num_steps)
+KE_x = np.zeros(num_steps)
+KE_y= np.zeros(num_steps)
+
+for i in range(num_steps):
+    t[i] = i * DT
+    KE_x[i]= sum(0.5*p.m*p.v[0]**2 for p in particles)
+    KE_y[i] = sum(0.5*p.m*p.v[1]**2 for p in particles)
+    take_time_step(particles)
+
+
+E_tot= 0.5*N*V_0**2
+E_per_dof = E_tot/2
+
+plt.figure(figsize=(8, 5))
+plt.plot(t, KE_x, color="blue")
+plt.plot(t, KE_y, color="red")
+plt.axhline(E_per_dof, color='k', linestyle='dashed')
+plt.xlabel("t")
+plt.ylabel("E_kin")
+plt.grid()
+plt.show()
 ```
 
 <!-- #region tags=[] -->
@@ -349,7 +380,7 @@ Maak een fit van het histogram dat je hierboven hebt gemaakt en haal hieruit de 
 
 ```python tags=["NB4_maxwell2d"]
 # Jouw antwoord
-
+from scipy.optimize import curve_fit
 particles = []
 num_bins = 20
 tot_counts = np.zeros(num_bins, dtype=float)
@@ -370,8 +401,23 @@ for i in range(5000):
 norm_counts = tot_counts / 20
 
 def maxwell2d(v,a):
-### YOUR CODE HERE ###
-```
+    return (v/a**2)*np.exp(-v**2/(2*a**2))
+bin_centers =0.5*(bins[:-1]+bins[1:])
+popt, pcov = curve_fit(maxwell2d, 10, norm_counts, p0=[V_0])
+a_fit = popt[0]
+a_err = np.sqrt(np.diag(pcov))[0]
+T_fit = a_fit**2
+T_err = 2*a_fit*a_err
+print("a fitted=", a_fit, "pm", a_err)
+print("T fitted=", T_fit, "pm", T_err)
+v_theory= np.linspace(0, 3*V_0, 400)
+plt.figure()
+plt.xlabel('v')
+plt.ylabel('probab density')
+plt.stairs(norm_counts, bins, fill=True)
+plt.plot(v_theory, maxwell2d(v_theory, a_fit), 'r-')
+plt.grid()
+plt.show()
 
 ```{exercise}
 :label: ex-boltzmann-4
