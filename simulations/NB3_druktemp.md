@@ -221,19 +221,20 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```
 
 ```python tags=["NB3_tempfun"]
-k = 1.380649e-23
+K = 1.380649e-23 #constante van Boltzamann
+
+def particle_temperature(particle: ParticleClass) -> float:
+    
+    return particle.kin_energy / K
+
 
 def temperature(particles) -> float:
-    total_energy = 0.0
+    avg_temperature = 0.0
 
     for p in particles:
-        total_energy += p.kin_energy
+        avg_temperature += particle_temperature(p)
 
-    average_energy = total_energy / len(particles)
-
-    temp = 2 * average_energy / (2 * k)
-
-    return temp
+    return avg_temperature
 
 ```
 
@@ -273,6 +274,38 @@ In een vorige module heb je de vermenigvuldigingsfactoren en eenheden bij de con
 - Breid de berekening uit, zodat de eenheden kloppen bij het model dat we probeerden weer te geven.
 ```
 <!-- #endregion -->
+
+```python
+real_m = 4.8e-26 #kg
+
+def real_temperature(particles) -> float:
+    total_energy = 0.0
+
+    for p in particles:
+        total_energy += p.kin_energy
+
+    average_energy = total_energy / len(particles)
+
+    temp = average_energy * real_m / K
+
+    return temp
+
+particles = []
+temperatures = np.zeros(100, dtype=float)
+times = np.linspace(1, 100, 100)
+
+create_particles(particles)
+
+for i in range(100):
+    take_time_step(particles)
+    temperatures[i] = real_temperature(particles)
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Temperature [K]')
+plt.plot(times, temperatures)
+plt.show()
+```
 
 ## Druk
 
@@ -335,7 +368,7 @@ def handle_walls(particles):
         left_right_collision(p)
         top_down_collision(p)
     pressure = (impulse_outward) / (4 * BOX_SIZE_0 * DT)  # omtrek volume is oppervlak (2D sim)
-
+    
 ```
 
 <!-- #region tags=[] -->
@@ -351,12 +384,20 @@ Wat zou je als verklaring hiervoor geven?
 <!-- #endregion -->
 
 ```python tags=["NB3_plot_pres"]
-particles = []
-pressures = np.zeros(100, dtype=float)
-times = np.linspace(1, 100, 100)
+particles_2 = []
+create_particles(particles_2)
+steps = 100
+pressures = np.zeros(steps, dtype=float)
+times = np.linspace(0, steps, steps)
 
-### YOUR CODE HERE ###
+for i in range(steps):
+    for p in particles_2:
+        p.update_position()
+    
+    handle_walls(particles_2)
+    pressures[i] = pressure
 
+print(pressures)
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
@@ -364,6 +405,7 @@ plt.ylabel('Pressure [a.u.]')
 plt.plot(times, pressures, '-r')
 
 plt.show()
+
 
 ```
 
