@@ -397,7 +397,6 @@ for i in range(steps):
     handle_walls(particles_2)
     pressures[i] = pressure
 
-print(pressures)
 plt.figure()
 plt.xlabel('Time [step]')
 plt.ylabel('Pressure [a.u.]')
