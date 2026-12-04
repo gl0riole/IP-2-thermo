@@ -223,7 +223,7 @@ Schrijf een functie die de temperatuur van het gas in onze simulatie bepaalt:
 ```python tags=["NB3_tempfun"]
 k = 1.380649e-23
 
-def temperature() -> float:
+def temperature(particles) -> float:
     total_energy = 0.0
 
     for p in particles:
@@ -237,10 +237,6 @@ def temperature() -> float:
 
 ```
 
-```python
-%whos
-```
-
 <!-- #region tags=[] -->
 ```{exercise} Temperatuurplot
 :label: ex-druktemp-2
@@ -251,22 +247,20 @@ Gebruik deze functie om een simulatie te maken waarin je de temperatuur als func
 
 ```python tags=["NB3_check_const_temp"]
 # ruimte voor uitwerking
-
 particles = []
 temperatures = np.zeros(100, dtype=float)
 times = np.linspace(1, 100, 100)
 
 create_particles(particles)
+
 for i in range(100):
     take_time_step(particles)
-    # vastleggen van temperatuur per tijdstap
-    ### YOUR CODE HERE ###
+    temperatures[i] = temperature(particles)
 
 plt.figure()
 plt.xlabel('Time')
 plt.ylabel('Temperature')
-# plotten van tijd tegen temperatuur
-### YOUR CODE HERE ###
+plt.plot(times, temperatures)
 plt.show()
 ```
 
