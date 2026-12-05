@@ -524,7 +524,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-Er zijn meerdere mogelijke verklaringen voor het feit dat de druk in simulatie niet overeen zou komen met de theoretische waarde. Een van onze aannamens was dat de wanden van de simulatie statisch blijven. Hoewel in de werkelijkheid, onder hoge druk, 10 bar, trekt de band uiteen, waardoor de botsingen in praktijk minder elastisch zijn dan in onze simulatie. Bovendien gebruiken we in onze simulatie voor druk geen Temperatuur factor.
+De druk komt niet overeen met de (10 bar) - waarde, want wij weten niet de werkelijke snelheid van deeltjes in SI-eenheden, wij gebruikten daarvoor een waarde van -1 tot 1. Als we de massa aannemen van de molecuul van lucht, 4.8e-26 kg, dan komt de temperatuur rond 0 graden uit. In alle opzichten is dat lager dan de temepatuur kamer, en is de druk dus ook kleiner, tenzij wij onze wiel in ruimte oppompen.
 ```
 
 
