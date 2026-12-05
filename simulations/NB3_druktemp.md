@@ -524,7 +524,7 @@ We kunnen de gevonden druk nu wel uitdrukken in SI-eenheden met behulp van de vo
 ```
 
 ```{solution} ex-druktemp-7
-### YOUR CODE HERE ###
+Er zijn meerdere mogelijke verklaringen voor het feit dat de druk in simulatie niet overeen zou komen met de theoretische waarde. Een van onze aannamens was dat de wanden van de simulatie statisch blijven. Hoewel in de werkelijkheid, onder hoge druk, 10 bar, trekt de band uiteen, waardoor de botsingen in praktijk minder elastisch zijn dan in onze simulatie. Bovendien gebruiken we in onze simulatie voor druk geen Temperatuur factor.
 ```
 
 
@@ -536,7 +536,10 @@ Leg op basis van de vormen die je ziet en de bijbehorende wiskunde uit dat dit e
 ```
 
 ```{solution} ex-druktemp-8
-### YOUR CODE HERE ###
+"*exponentieel voortschijdend gemiddelde*" is een logische naam gezien het feit dat:
+1) Elke volgende waarde hangt af van de vorige, dat vermenigvuldigd is met dezelfde coöficiënt (1-a), wat zorgt voor exponentiële gedrag.
+2) De waardes worden gesommeerd, en door de wegingsfactor a wordt de gemiddelde steeds verandert, wat zorgt voor dynamische evenwicht
+
 ```
 
 
@@ -566,7 +569,37 @@ Controleer of je uitkomst overeenkomt met de theorie en verifieer hiermee de cod
 ```
 
 ```python
-### YOUR CODE HERE ###
+N_steps = 100 
+particles_5 = []
+pressures = np.zeros(N_steps, dtype=float)
+times = np.linspace(1, N_steps, N_steps)
+
+create_particles(particles_5)
+
+
+def func_pressure(particles):
+    v = 0.0
+    
+    for particle in particles:
+        v += particle.v[0]**2 
+        
+    return (1 * len(particles) * v) / (2 * 4 * BOX_SIZE_0**2) # 6 vlakkes van cubus, allen 4 gebruikt
+    
+
+for i in range(N_steps):
+    take_time_step(particles_5)
+    m = func_pressure(particles_5)
+    
+    pressures[i] = m
+
+plt.figure()
+plt.xlabel('Time [step]')
+plt.ylabel('Pressure [a.u.]')
+
+plt.plot(times, pressures, '-r')
+
+plt.show()
+
 ```
 
 In [de formule voor de tweedimensionale druk](2d_pressure) kan je de structuur van de ideale gaswet herkennen. 
@@ -580,7 +613,12 @@ Herleid dezelfde formule af voor het driedimensionale geval. Laat zien welke rel
 
 ```{solution} ex-druktemp9b
 Geef hier de relatie tussen de constanten...
-### YOUR CODE HERE ###
+
+als v_x^2 = v_y^2 = v_z^2 -> v_x^2 = 1/3*(v_x^2 + v_y^2 + v_z^2) 
+dus: v_x^2 = v_2 * 1/3
+Voor P geldt: P = mN*v^2 / 6A
+
+
 ```
 
 
