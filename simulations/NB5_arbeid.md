@@ -38,6 +38,10 @@ We beginnen weer met de noodzakelijke pakketten en de constanten. Daar voegen we
 % Neem de constanten die je in het vorige werkblad hebt gekozen hieronder over. Let op dat de snelheid van de zuiger tien maal zo laag is als de startsnelheid van de deeltjes.
 %  ```
 
+
+
+Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
+
 ```python
 # ruimte voor uitwerking
 
@@ -55,8 +59,6 @@ V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger
 # (negatief betekent zowel links als rechts naar binnen gericht)
 
 ```
-
-Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
 class ParticleClass:
@@ -120,27 +122,11 @@ impulse_outward = 0.0       # totale stoot van deeltjes naar buiten gericht
 pressure = 0.0              # druk in beheersvolume
 v_piston = V_PISTON_0       # huidige snelheid van zuiger 
 work = 0.0                  # arbeid uitgevoerd door gas
+K = 1.380649e-23 #constante van Boltzamann
 ```
 
 De functies die bij het volume en de randvoorwaarden horen moeten we een klein beetje aanpassen, zodat we niet langer uitgaan van de constante waarde van de lengte en hoogte. Om de variabelen zoals `box_height` en `box_length` die we hierboven gedefinieerd hebben, later in functies te gebruiken, moeten we ze telkens oproepen met het keyword `global`. Dit is hieronder uitgewerkt. 
 
-```python
-def top_down_collision(particle: ParticleClass):
-    """ botsingen met wanden onder en boven controleren en totale stoot bepalen """
-    global impulse_outward, box_height
-    if abs(particle.r[1]) + particle.R > box_height / 2:
-        particle.r[1] = np.sign(particle.r[1]) * (box_height/2 - particle.R)
-        impulse_outward += abs(particle.momentum[1]) * 2
-        particle.v[1] *= -1
-    
-def left_right_collision(particle: ParticleClass):
-    """ botsingen met wanden links en rechts controleren en totale stoot bepalen """
-    global impulse_outward, box_length
-    if abs(particle.r[0]) + particle.R > box_length / 2:
-        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
-        impulse_outward += abs(particle.momentum[0]) * 2
-        particle.v[0] *= -1
-```
 
 En dan laden we ook alle functies die over de gehele lijst met deeltjes werken, waarbij een paar kleine aanpassingen nodig zijn vanwege de splitsing in het botsen met de wanden. Ook hier roepen we een aantal variabelen met `global` aan.
 
@@ -161,11 +147,36 @@ def create_particles(particles):
         y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
+def particle_temperature(particle: ParticleClass) -> float:
+    """deze fucntie berekent de Temperatuur van één bepaalde particle"""
+    return particle.kin_energy / K
+
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
+    """gives the avarage temperature of all particles"""
+    avg_temperature = 0.0
+
+    for p in particles:
+        avg_temperature += particle_temperature(p)
+
+    return avg_temperature / len(particles) # mogelijke fout in de eerdere formule voor temperatuur NB3
     return 0.0
-        
+
+def top_down_collision(particle: ParticleClass):
+    """alle botsingen met de boven en onder wanden"""
+    global impulse_outward
+    if abs(particle.r[1]) + particle.R > BOX_SIZE_0 / 2:                       # bepaal of deeltje buiten de doos is
+        particle.r[1] = np.sign(particle.r[1]) * (BOX_SIZE_0/2 - particle.R)   # zet deeltje terug in de doos
+        impulse_outward += abs(particle.momentum[1]) * 2                       # impuls = 2x momentum
+        particle.v[1] *= -1                                                    # spiegel de snelheid
+
+def left_right_collision(particle: ParticleClass):
+    """alle botsingen met de linke en rechte wanden"""
+    global impulse_outward
+    if abs(particle.r[0]) + particle.R > BOX_SIZE_0 / 2:
+        particle.r[0] = np.sign(particle.r[0]) * (BOX_SIZE_0/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] *= -1
+    
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
     num_particles = len(particles)
@@ -310,10 +321,15 @@ def left_right_collision(particle: ParticleClass):
     global box_length, v_piston, impulse_outward
     if particle.r[0] > box_length/2 - particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de rechter wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0] - particle.m * v_piston) * 2 
+        particle.v[0] = 2*v_piston - particle.v[0]
+        
     elif particle.r[0] < -box_length/2 + particle.R:
         # bereken de waarde voor de positie van het deeltje, de snelheid van het deeltje en de verandering van de totale stoot (impulse_outward) voor de linker wand
-        ### YOUR CODE HERE ###
+        particle.r[0] = np.sign(particle.r[0] * (-box_length/2 + particle.R))
+        impulse_outward += abs(particle.momentum[0] - particle.m * v_piston) * 2
+        particle.v[0] = - particle.v[0]
 ```
 
 Nu moeten we de simulatie opnieuw uitvoeren, om te controleren of de functie die je zojuist hebt opgesteld ook klopt:
@@ -532,4 +548,22 @@ In bovenstaande simulatie hebben de twee zuigers een tegengestelde beweging. Maa
 
 ```python
 
+```
+
+```python
+def top_down_collision(particle: ParticleClass):
+    """ botsingen met wanden onder en boven controleren en totale stoot bepalen """
+    global impulse_outward, box_height
+    if abs(particle.r[1]) + particle.R > box_height / 2:
+        particle.r[1] = np.sign(particle.r[1]) * (box_height/2 - particle.R)
+        impulse_outward += abs(particle.momentum[1]) * 2
+        particle.v[1] *= -1
+    
+def left_right_collision(particle: ParticleClass):
+    """ botsingen met wanden links en rechts controleren en totale stoot bepalen """
+    global impulse_outward, box_length
+    if abs(particle.r[0]) + particle.R > box_length / 2:
+        particle.r[0] = np.sign(particle.r[0]) * (box_length/2 - particle.R)
+        impulse_outward += abs(particle.momentum[0]) * 2
+        particle.v[0] *= -1
 ```
