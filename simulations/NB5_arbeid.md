@@ -124,6 +124,7 @@ impulse_outward = 0.0       # totale stoot van deeltjes naar buiten gericht
 pressure = 0.0              # druk in beheersvolume
 v_piston = V_PISTON_0       # huidige snelheid van zuiger 
 work = 0.0                  # arbeid uitgevoerd door gas
+K = 1.380649e-23            # Boltzmann constant
 ```
 
 De functies die bij het volume en de randvoorwaarden horen moeten we een klein beetje aanpassen, zodat we niet langer uitgaan van de constante waarde van de lengte en hoogte. Om de variabelen zoals `box_height` en `box_length` die we hierboven gedefinieerd hebben, later in functies te gebruiken, moeten we ze telkens oproepen met het keyword `global`. Dit is hieronder uitgewerkt. 
@@ -165,10 +166,20 @@ def create_particles(particles):
         y = np.random.uniform(-box_height/2 + RADIUS, box_height/2 - RADIUS)
         particles.append(ParticleClass(m=1.0, v=[vx, vy], r=[x, y], R=RADIUS))
     
+
+def particle_temperature(particle: ParticleClass) -> float:
+
+    return particle.kin_energy / K
+
+
 def temperature(particles) -> float:
-    # De oplossing van je vorige werkblad
-    ### YOUR CODE HERE ###
-    return 0.0
+    avg_temperature = 0.0
+
+    for p in particles:
+        avg_temperature += particle_temperature(p)
+
+    return avg_temperature
+    
         
 def handle_collisions(particles):
     """ alle onderlinge botsingen afhandelen voor deeltjes in lijst """
