@@ -39,6 +39,13 @@ We beginnen weer met de noodzakelijke pakketten en de constanten. Daar voegen we
 %  ```
 
 ```python
+
+
+```
+
+Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
+
+```python
 # ruimte voor uitwerking
 
 import numpy as np
@@ -53,10 +60,7 @@ RADIUS = 0.3                 # Straal van moleculen in nm
 DT = 0.1 * RADIUS / V_0      # Tijdstap in ps (kort om geen botsing te missen)
 V_PISTON_0 = -0.1 * V_0      # Startsnelheid van zuiger 
 # (negatief betekent zowel links als rechts naar binnen gericht)
-
 ```
-
-Zoals altijd laden we de klasse voor de gasmoleculen en de functies voor hun onderlinge interactie:
 
 ```python
 class ParticleClass:
